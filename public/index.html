@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>Nexo — Central de notificações</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Nexo, início">
+      <span class="brand-mark">N</span>
+      <span><strong>Nexo</strong><small>NOTIFICATION HUB</small></span>
+    </a>
+    <nav class="topnav" aria-label="Navegação principal">
+      <a class="active" href="#overview">Visão geral</a>
+      <a href="#contacts">Contatos</a>
+      <a href="#notifications">Notificações</a>
+      <a href="#inbox">Caixa fake</a>
+    </nav>
+    <div class="server-state"><span class="state-dot"></span><span id="connection-label">Conectando...</span></div>
+  </header>
+
+  <main class="page">
+    <section class="intro" id="overview">
+      <div>
+        <p class="eyebrow">PAINEL DE CONTROLE</p>
+        <h1>Suas notificações,<br><span>em um só lugar.</span></h1>
+        <p class="intro-copy">Gerencie contatos e acompanhe entregas por todos os canais.</p>
+      </div>
+      <button class="button button-quiet" id="refresh-button" type="button"><span class="refresh-icon">↻</span> Atualizar dados</button>
+    </section>
+
+    <section class="stats" aria-label="Resumo">
+      <article class="stat-card">
+        <span class="stat-icon icon-lilac">◎</span>
+        <div><p>Contatos</p><strong id="contact-count">—</strong></div>
+        <span class="stat-foot">na sua base</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon icon-blue">↗</span>
+        <div><p>Notificações</p><strong id="notification-count">—</strong></div>
+        <span class="stat-foot">registradas</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon icon-amber">!</span>
+        <div><p>Com falha</p><strong id="failed-count">—</strong></div>
+        <span class="stat-foot">precisam de atenção</span>
+      </article>
+    </section>
+
+    <div class="section-heading">
+      <div><p class="eyebrow">AÇÕES RÁPIDAS</p><h2>O que você precisa fazer?</h2></div>
+    </div>
+    <section class="actions-grid">
+      <article class="panel" id="contacts">
+        <div class="panel-heading">
+          <div class="panel-title-icon icon-lilac">＋</div>
+          <div><h3>Novo contato</h3><p>Adicione alguém à sua lista.</p></div>
+        </div>
+        <form id="contact-form" class="form-grid">
+          <label class="field field-wide">Nome completo <span class="required">*</span>
+            <input name="name" required minlength="2" placeholder="Ex.: Ana Souza" autocomplete="name">
+          </label>
+          <label class="field">E-mail
+            <input name="email" type="email" placeholder="ana@email.com" autocomplete="email">
+          </label>
+          <label class="field">Telefone
+            <input name="phone" type="tel" placeholder="+5551999998888" autocomplete="tel">
+          </label>
+          <fieldset class="field field-wide optout-field">
+            <legend>Não receber por <span class="optional">(opcional)</span></legend>
+            <div class="check-list">
+              <label><input type="checkbox" name="optOut" value="fake"> Fake</label>
+              <label><input type="checkbox" name="optOut" value="sms"> SMS</label>
+              <label><input type="checkbox" name="optOut" value="email"> E-mail</label>
+              <label><input type="checkbox" name="optOut" value="push"> Push</label>
+            </div>
+          </fieldset>
+          <button class="button button-primary field-wide" type="submit">Adicionar contato <span>→</span></button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div class="panel-title-icon icon-blue">↗</div>
+          <div><h3>Enviar notificação</h3><p>Escolha o contato e os canais.</p></div>
+        </div>
+        <form id="notification-form" class="form-grid">
+          <label class="field field-wide">Destinatário <span class="required">*</span>
+            <select name="contactId" id="notification-contact" required>
+              <option value="">Selecione um contato</option>
+            </select>
+          </label>
+          <fieldset class="field field-wide channel-field">
+            <legend>Canais de envio <span class="required">*</span></legend>
+            <div class="channel-options">
+              <label class="channel-choice"><input type="checkbox" name="channels" value="fake"><span class="channel-symbol">✳</span> Fake</label>
+              <label class="channel-choice"><input type="checkbox" name="channels" value="sms"><span class="channel-symbol">▤</span> SMS</label>
+              <label class="channel-choice"><input type="checkbox" name="channels" value="email"><span class="channel-symbol">✉</span> E-mail</label>
+              <label class="channel-choice"><input type="checkbox" name="channels" value="push"><span class="channel-symbol">⌁</span> Push</label>
+            </div>
+          </fieldset>
+          <label class="field field-wide">Assunto <span class="optional">(necessário para e-mail)</span>
+            <input name="subject" placeholder="Ex.: Atualização importante">
+          </label>
+          <label class="field field-wide">Mensagem <span class="required">*</span>
+            <textarea name="message" rows="3" required placeholder="Escreva sua mensagem..."></textarea>
+            <span class="field-hint"><span id="message-count">0</span> caracteres</span>
+          </label>
+          <button class="button button-primary field-wide" type="submit">Enviar notificação <span>→</span></button>
+        </form>
+      </article>
+    </section>
+
+    <section class="panel data-panel">
+      <div class="data-heading">
+        <div><p class="eyebrow">SUA BASE</p><h2>Contatos</h2></div>
+        <span class="count-chip" id="contacts-chip">0 contatos</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>CONTATO</th><th>E-MAIL</th><th>TELEFONE</th><th>OPT-OUT</th></tr></thead>
+          <tbody id="contacts-table"><tr><td class="empty-cell" colspan="4">Carregando contatos...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel data-panel" id="notifications">
+      <div class="data-heading">
+        <div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Notificações recentes</h2></div>
+        <span class="count-chip" id="notifications-chip">0 registros</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DESTINATÁRIO</th><th>CANAL</th><th>MENSAGEM</th><th>STATUS</th><th>TENTATIVAS</th><th></th></tr></thead>
+          <tbody id="notifications-table"><tr><td class="empty-cell" colspan="6">Carregando notificações...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel inbox-panel" id="inbox">
+      <div class="data-heading">
+        <div><p class="eyebrow">CANAL DE DEMONSTRAÇÃO</p><h2>Caixa de entrada fake</h2></div>
+        <label class="inbox-select">Ver mensagens de
+          <select id="inbox-contact"><option value="">Selecione um contato</option></select>
+        </label>
+      </div>
+      <div id="inbox-list" class="inbox-list"><p class="empty-state">Selecione um contato para ver as mensagens recebidas.</p></div>
+    </section>
+
+    <footer><span class="brand-mini">N</span><span>Central de notificações</span><span class="footer-divider">·</span><span>API multicanal</span><a href="/contacts">API de contatos ↗</a></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
